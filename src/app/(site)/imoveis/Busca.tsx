@@ -10,7 +10,7 @@ const PRECO_VENDA = [[500000, 'Até R$ 500 mil'], [800000, 'Até R$ 800 mil'], [
 const PRECO_ALUGUEL = [[3000, 'Até R$ 3.000/mês'], [5000, 'Até R$ 5.000/mês'], [8000, 'Até R$ 8.000/mês'], [12000, 'Até R$ 12.000/mês']] as const;
 const PADRAO: Record<string, string> = { negocio: 'todos', ordem: 'recentes', quartos: '0', vagas: '0' };
 
-export default function Busca({ f, op, total, children }: { f: Filtros; op: Opcoes; total: number; children: React.ReactNode }) {
+export default function Busca({ f, op, total, children, cabeca }: { f: Filtros; op: Opcoes; total: number; children: React.ReactNode; cabeca?: { h1: React.ReactNode; p: string } }) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -50,8 +50,8 @@ export default function Busca({ f, op, total, children }: { f: Filtros; op: Opco
       <section className="w s-entra">
         <div className="s-im-hero">
           <div>
-            <h1>Encontre o seu <span className="ser">lugar</span></h1>
-            <p>Curadoria de lares com personalidade em São Paulo. Use os filtros para chegar exatamente no que você procura.</p>
+            <h1>{cabeca?.h1 ?? <>Encontre o seu <span className="ser">lugar</span></>}</h1>
+            <p>{cabeca?.p ?? 'Curadoria de lares com personalidade em São Paulo. Use os filtros para chegar exatamente no que você procura.'}</p>
           </div>
           <Segmentado name="negocio" rotulo="Pretensão" className="seg" inicial={f.negocio} opcoes={PRET} />
         </div>

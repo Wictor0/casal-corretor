@@ -6,6 +6,7 @@ import { exibirCodigo, lerCodigo, slugImovel } from '@/lib/codigo';
 import { midiaUrl } from '@/lib/s3';
 import { NEGOCIOS } from '@/lib/formato';
 import { CONTATOS, fotosSite, WHATS } from '@/lib/site';
+import { SITE, slugBairro } from '@/lib/bairros';
 import { Seta } from '../../../icones';
 import Galeria from './Galeria';
 import Descricao from './Descricao';
@@ -89,8 +90,30 @@ export default async function Imovel({ params }: P) {
   const m2 = i.preco && !aluguel ? (terreno ? Number(i.areaTerreno) : Number(i.area)) : 0;
   const fotoCorretor = [fs.bola_sumaia ?? fs.foto_sumaia, fs.bola_allan ?? fs.foto_allan];
 
+  const url = `${SITE}/imovel/${slugImovel(i)}`;
+  const ld = [
+    {
+      '@context': 'https://schema.org', '@type': 'RealEstateListing',
+      name: i.titulo, url,
+      description: (i.descricao ?? '').replace(/\s+/g, ' ').slice(0, 500) || undefined,
+      image: i.fotos.slice(0, 6).map((f) => SITE + midiaUrl(f.key)),
+      ...(i.publicadoEm ? { datePosted: new Date(i.publicadoEm).toISOString() } : {}),
+      ...(i.preco ? { offers: { '@type': 'Offer', price: i.preco, priceCurrency: 'BRL', availability: i.status === 'vendido' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', businessFunction: aluguel ? 'http://purl.org/goodrelations/v1#LeaseOut' : 'http://purl.org/goodrelations/v1#Sell' } } : {}),
+      ...(local ? { contentLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: i.cidade ?? undefined, streetAddress: i.bairro ?? undefined, addressCountry: 'BR' } } } : {}),
+      provider: { '@id': `${SITE}/#imobiliaria` },
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Imóveis', item: `${SITE}/imoveis` },
+        ...(i.bairro ? [{ '@type': 'ListItem', position: 2, name: i.bairro, item: `${SITE}/imoveis/${slugBairro(i.bairro)}` }] : []),
+        { '@type': 'ListItem', position: i.bairro ? 3 : 2, name: i.titulo, item: url },
+      ],
+    },
+  ];
   return (
     <main className="s-imv">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <section className="w s-entra">
         <nav className="migalha" aria-label="Você está em">
           <Link href="/">Início</Link>
@@ -110,7 +133,7 @@ export default async function Imovel({ params }: P) {
               {i.status === 'vendido' && <span className="esc">{aluguel ? 'Alugado' : 'Vendido'}</span>}
             </div>
             <h1>{palavras.slice(0, corte).join(' ')}{corte < palavras.length && <> <span className="ser">{palavras.slice(corte).join(' ')}</span></>}</h1>
-            {local && <span className="end">{local}</span>}
+            {local && <span className="end">{i.bairro ? <><Link href={`/imoveis/${slugBairro(i.bairro)}`}>{i.bairro}</Link>{i.cidade ? `, ${i.cidade}` : ''}</> : local}</span>}
             {specs.length > 0 && <ul className="specs">{specs.map(([d, v]) => <li key={v}><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></i>{v}</li>)}</ul>}
           </div>
 

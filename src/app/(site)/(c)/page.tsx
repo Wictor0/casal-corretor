@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { slugBairro } from '@/lib/bairros';
 import { midiaUrl } from '@/lib/s3';
 import { NEGOCIOS, TIPOS } from '@/lib/formato';
 import { bairros, construtoras, destaques, infoCurta, precoCurto, ultimaCapa, INSTAGRAM, WHATS } from '@/lib/site';
@@ -190,7 +191,7 @@ export default async function Home() {
         <section className="s-bairros reveal">
           <h2>Busque por <span className="ser">bairro</span></h2>
           <div className="l">
-            {listaB.map((b) => <Link key={b} href={`/imoveis?local=${encodeURIComponent(b)}`}>{b}<span><Seta s={12} /></span></Link>)}
+            {listaB.map((b) => <Link key={b} href={`/imoveis/${slugBairro(b)}`}>{b}<span><Seta s={12} /></span></Link>)}
           </div>
         </section>
       </div>

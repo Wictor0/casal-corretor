@@ -434,6 +434,8 @@
 .s-imv .tags .ouro{background:var(--dourado)}
 .s-imv h1{margin:0;font-weight:500;font-size:clamp(30px,3.4vw,44px);letter-spacing:-.02em;line-height:1.1}
 .s-imv .end{font-size:15px;color:var(--texto2)}
+.s-imv .end a{color:inherit;text-decoration:underline;text-decoration-color:var(--dourado-claro);text-underline-offset:3px;transition:color .2s,text-decoration-color .2s}
+.s-imv .end a:hover{color:var(--cafe);text-decoration-color:var(--dourado)}
 .s-imv .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:6px}
 .s-imv .specs div{background:var(--off);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:2px}
 .s-imv .specs b{font-size:26px;font-weight:500;letter-spacing:-.02em}
